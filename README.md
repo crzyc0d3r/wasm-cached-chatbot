@@ -1,6 +1,6 @@
-# WASM cached chatbot
+# WebAssembly chatbot with a response cache
 
-A real Spin WebAssembly application that serves a small club-assistant page,
+This Spin WebAssembly app serves a club-assistant page,
 forwards questions to an Ollama inference server, and stores response cache
 entries and conversation history in Spin's persistent key-value store. Keep
 the request handler globally close to visitors while a dedicated GPU owns
@@ -13,16 +13,7 @@ retain the last ten turns. Administrative cache deletion requires a separate
 secret. Basic input checks reject oversized messages and common instruction
 override patterns; these checks are not a complete prompt-injection defense.
 
-```mermaid
-flowchart LR
-    Page[Browser chat] --> API[Isolated Spin WASM handler]
-    API --> Guard[Input checks]
-    Guard --> KV[Spin KV: context cache + sessions]
-    KV -->|cache miss| Ollama[Dedicated GPU: Ollama]
-    Ollama --> KV
-    TF[Terraform + cloud-init] --> Ollama
-    API -->|cache hit or model answer| Page
-```
+![WebAssembly chatbot with a response cache · Architecture and data flow](docs/architecture.svg)
 
 ## Code map
 

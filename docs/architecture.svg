@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="641" height="691" viewBox="0 0 641 691" role="img" aria-labelledby="title description">
+  <title id="title">WebAssembly chatbot with a response cache · Architecture and data flow</title>
+  <desc id="description">Browser chat → Isolated Spin WASM handler. Isolated Spin WASM handler → Input checks. Input checks → Spin KV: context cache + sessions. Spin KV: context cache + sessions → Dedicated GPU: Ollama (cache miss). Dedicated GPU: Ollama → Spin KV: context cache + sessions. Terraform + cloud-init → Dedicated GPU: Ollama. Isolated Spin WASM handler → Browser chat (cache hit or model answer).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-eye" class="glyph"><path d="M2 24Q24-8 46 24 24 56 2 24Z"/><circle cx="24" cy="24" r="8"/></g>
+    <g id="i-shield" class="glyph"><path d="M24 3 6 10v10q0 15 18 25 18-10 18-25V10zM15 23l6 6 12-13"/></g>
+    <g id="i-stack" class="glyph"><path d="M3 14 24 4l21 10-21 10ZM3 24l21 10 21-10M3 34l21 10 21-10"/></g>
+  </defs>
+  <rect x="1" y="1" width="639" height="689" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M142.03,68.43 C141.39,75.85 140.83,83.69 140.5,91 139.33,117.2 139.41,123.8 140.5,150 140.62,152.74 140.76,155.55 140.92,158.39" class="edge-bg"/><path d="M142.03,68.43 C141.39,75.85 140.83,83.69 140.5,91 139.33,117.2 139.41,123.8 140.5,150 140.62,152.74 140.76,155.55 140.92,158.39" class="edge"/><polygon class="arrow" points="144.52,158.13 141.63,168.66 137.33,158.63"/></g>
+    <g class="gray"><path d="M145.5,249.34 C145.5,259.55 145.5,270.75 145.5,281.44" class="edge-bg"/><path d="M145.5,249.34 C145.5,259.55 145.5,270.75 145.5,281.44" class="edge"/><polygon class="arrow" points="149.11,281.34 145.5,291.64 141.9,281.34"/></g>
+    <g class="gray"><path d="M145.5,364.22 C145.5,374.27 145.5,385.55 145.5,396.51" class="edge-bg"/><path d="M145.5,364.22 C145.5,374.27 145.5,385.55 145.5,396.51" class="edge"/><polygon class="arrow" points="149.11,396.35 145.5,406.65 141.9,396.35"/></g>
+    <g class="gray"><path d="M135.67,487.28 C132.7,506.88 132.83,530.43 144.5,548 147.81,552.99 151.67,557.54 155.93,561.68" class="edge-bg"/><path d="M135.67,487.28 C132.7,506.88 132.83,530.43 144.5,548 147.81,552.99 151.67,557.54 155.93,561.68" class="edge"/><polygon class="arrow" points="158,558.71 163.56,568.1 153.36,564.22"/></g>
+    <g class="gray"><path d="M278.06,570.72 C276.8,551.33 272.36,527.36 259.5,510 255.81,505.02 251.57,500.41 246.96,496.15" class="edge-bg"/><path d="M278.06,570.72 C276.8,551.33 272.36,527.36 259.5,510 255.81,505.02 251.57,500.41 246.96,496.15" class="edge"/><polygon class="arrow" points="245.02,499.22 239.36,489.89 249.6,493.65"/></g>
+    <g class="gray"><path d="M415.31,483.42 C389.13,506.32 354.19,536.9 326.04,561.53" class="edge-bg"/><path d="M415.31,483.42 C389.13,506.32 354.19,536.9 326.04,561.53" class="edge"/><polygon class="arrow" points="328.7,563.99 318.58,568.06 323.96,558.56"/></g>
+    <g class="gray"><path d="M145.5,172.55 C145.5,146.2 145.5,110.72 145.5,82.4" class="edge-bg"/><path d="M145.5,172.55 C145.5,146.2 145.5,110.72 145.5,82.4" class="edge"/><polygon class="arrow" points="141.9,82.56 145.5,72.26 149.11,82.56"/></g>
+    <g class="violet"><rect class="node" x="51" y="0" width="189" height="68" rx="14"/><circle class="well" cx="82" cy="34" r="20"/><use xlink:href="#i-eye" transform="translate(68.8,20.8) scale(.55)"/><text x="166.5" y="40" class="main">Browser chat</text></g>
+    <g class="blue"><rect class="node" x="19" y="173" width="253" height="76" rx="14"/><circle class="well" cx="50" cy="211" r="20"/><use xlink:href="#i-stack" transform="translate(36.8,197.8) scale(.55)"/><text x="166.5" y="205.5" class="main">Isolated Spin WASM</text><text x="166.5" y="228.5" class="main">handler</text></g>
+    <g class="violet"><rect class="node" x="53" y="296" width="185" height="68" rx="14"/><circle class="well" cx="84" cy="330" r="20"/><use xlink:href="#i-shield" transform="translate(70.8,316.8) scale(.55)"/><text x="166.5" y="336" class="main">Input checks</text></g>
+    <g class="green"><rect class="node" x="0" y="411" width="291" height="76" rx="14"/><circle class="well" cx="31" cy="449" r="20"/><use xlink:href="#i-db" transform="translate(17.8,435.8) scale(.55)"/><text x="166.5" y="443.5" class="main">Spin KV: context cache +</text><text x="166.5" y="466.5" class="main">sessions</text></g>
+    <g class="violet"><rect class="node" x="138" y="571" width="279" height="68" rx="14"/><circle class="well" cx="169" cy="605" r="20"/><use xlink:href="#i-chip" transform="translate(155.8,591.8) scale(.55)"/><text x="298.5" y="611" class="main">Dedicated GPU: Ollama</text></g>
+    <g class="ink"><rect class="node" x="318" y="415" width="271" height="68" rx="14"/><circle class="well" cx="349" cy="449" r="20"/><use xlink:href="#i-doc" transform="translate(335.8,435.8) scale(.55)"/><text x="474.5" y="455" class="main">Terraform + cloud-init</text></g>
+    <g class="gray"><rect class="pill" x="148.5" y="514" width="105" height="30" rx="10"/><text x="201" y="534.6" class="badge">cache miss</text></g>
+    <g class="gray"><rect class="pill" x="149.5" y="95" width="166" height="51" rx="10"/><text x="232.5" y="115.6" class="badge">cache hit or model</text><text x="232.5" y="136.6" class="badge">answer</text></g>
+  </g>
+</svg>
